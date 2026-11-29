@@ -4,6 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fff8f4">
+  <script>
+    if (new URLSearchParams(window.location.hash.slice(1)).has("ticket")) {
+      document.documentElement.classList.add("auth-pending");
+    }
+  </script>
   <title>PeachyAI Server Dashboard</title>
   <link rel="stylesheet" href="styles.css">
   <script src="config.js"></script>

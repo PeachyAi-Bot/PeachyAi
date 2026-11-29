@@ -28,9 +28,31 @@
   }
 
   function showWelcome() {
+    document.documentElement.classList.remove("auth-pending");
     el("loading").classList.add("hidden");
     el("dashboard-panel").classList.add("hidden");
     el("welcome-panel").classList.remove("hidden");
+  }
+
+  function showDashboard() {
+    document.documentElement.classList.remove("auth-pending");
+    el("loading").classList.add("hidden");
+    el("welcome-panel").classList.add("hidden");
+    el("dashboard-panel").classList.remove("hidden");
+  }
+
+  function applySettings(settings) {
+    el("automatic-replies").checked = settings.automatic_replies;
+    el("automatic-memory").checked = settings.automatic_memory_creation;
+    el("memory-batch-size").value = String(settings.memory_batch_size);
+    el("response-interval").value = settings.response_interval;
+    el("message-threshold").value = String(settings.message_threshold);
+    el("reply-chance").value = String(settings.reply_chance);
+    el("response-length").value = settings.response_length;
+    el("style").value = settings.style;
+    document.querySelectorAll("[data-personality]").forEach((input) => {
+      input.checked = Boolean(settings.personality[input.dataset.personality]);
+    });
   }
 
   async function loadGuildSettings() {
@@ -38,17 +60,7 @@
     if (!state.guildId) return;
     try {
       const settings = await api(`/api/guilds/${state.guildId}/settings`);
-      el("automatic-replies").checked = settings.automatic_replies;
-      el("automatic-memory").checked = settings.automatic_memory_creation;
-      el("memory-batch-size").value = String(settings.memory_batch_size);
-      el("response-interval").value = settings.response_interval;
-      el("message-threshold").value = String(settings.message_threshold);
-      el("reply-chance").value = String(settings.reply_chance);
-      el("response-length").value = settings.response_length;
-      el("style").value = settings.style;
-      document.querySelectorAll("[data-personality]").forEach((input) => {
-        input.checked = Boolean(settings.personality[input.dataset.personality]);
-      });
+      applySettings(settings);
       el("notice").classList.add("hidden");
     } catch (error) {
       notice(error.message, true);
@@ -95,8 +107,7 @@
 
   async function start() {
     if (!apiBase || apiBase.includes("YOUR-BOT-API-HOST")) {
-      el("loading").classList.add("hidden");
-      el("welcome-panel").classList.remove("hidden");
+      showWelcome();
       el("login-button").classList.add("disabled");
       el("login-button").setAttribute("aria-disabled", "true");
       el("login-button").removeAttribute("href");
@@ -108,6 +119,9 @@
     const fragment = new URLSearchParams(window.location.hash.slice(1));
     const ticket = fragment.get("ticket");
     if (ticket) {
+      el("welcome-panel").classList.add("hidden");
+      el("loading").textContent = "Signing in and loading dashboard…";
+      el("loading").classList.remove("hidden");
       window.history.replaceState({}, "", window.location.pathname + window.location.search);
       try {
         const response = await fetch(`${apiBase}/auth/exchange`, {
@@ -132,7 +146,8 @@
       const user = await api("/api/me");
       el("account-name").textContent = user.username;
       el("logout-button").classList.remove("hidden");
-      const guilds = await api("/api/guilds");
+      const guilds = user.guilds;
+      if (!Array.isArray(guilds)) throw new Error("Could not load your manageable servers.");
       state.guilds = guilds;
       el("guild-select").replaceChildren(...guilds.map((guild) => {
         const option = document.createElement("option");
@@ -140,15 +155,16 @@
         option.textContent = guild.name;
         return option;
       }));
-      el("loading").classList.add("hidden");
-      el("welcome-panel").classList.add("hidden");
-      el("dashboard-panel").classList.remove("hidden");
       if (guilds.length === 0) {
+        showDashboard();
         notice("No manageable servers found where PeachyAI is installed.", true);
         el("settings-form").classList.add("hidden");
         return;
       }
-      await loadGuildSettings();
+      state.guildId = String(guilds[0].id);
+      const settings = await api(`/api/guilds/${state.guildId}/settings`);
+      applySettings(settings);
+      showDashboard();
     } catch (error) {
       if (String(error.message).includes("Unauthorized") || String(error.message).includes("Sign in")) {
         state.token = null;

@@ -6,3 +6,4 @@
 .field input[type="number"]::-webkit-inner-spin-button,.field input[type="number"]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .field input[type="number"]:focus{border-color:var(--peach);box-shadow:0 0 0 3px #df785e20}
 .toggle-option{align-items:flex-start}.toggle-option input{flex:0 0 16px;margin:3px 0 0}.toggle-copy{display:grid;gap:1px}.toggle-label{color:var(--ink);font-size:13px}.toggle-copy small{color:var(--muted);font-size:11px;font-weight:400;line-height:1.35}
+html.auth-pending #welcome-panel{display:none!important}html.auth-pending #loading{display:block!important}
