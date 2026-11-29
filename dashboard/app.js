@@ -21,6 +21,9 @@
       },
     });
     if (!response.ok) {
+      if (response.status === 403) {
+        throw new Error("Fuck off, were full!");
+      }
       const message = await response.text();
       throw new Error(message || `Request failed (${response.status})`);
     }
