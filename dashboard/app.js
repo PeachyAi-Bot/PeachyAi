@@ -1,7 +1,43 @@
 (() => {
   const apiBase = (window.PEACHY_API_URL || "").replace(/\/$/, "");
   const el = (id) => document.getElementById(id);
-  const state = { guilds: [], guildId: null, token: null };
+  const state = { guilds: [], guildId: null, token: null, availableEmojis: [] };
+
+  const personalityPresets = {
+    balanced: {
+      style: "casual",
+      personality: {
+        humor: true, dark_humor: false, sarcasm: false, profanity: false,
+        controversial_topics: false, sensitive_topics: false,
+        political_discussion: false, religious_discussion: false,
+        sexual_discussion: false, mature_discussion: false,
+        avoid_unnecessary_refusals: true, avoid_moralizing: true,
+        stay_relevant: true, keep_responses_natural: true,
+      },
+    },
+    playful: {
+      style: "playful",
+      personality: {
+        humor: true, dark_humor: false, sarcasm: true, profanity: false,
+        controversial_topics: false, sensitive_topics: false,
+        political_discussion: false, religious_discussion: false,
+        sexual_discussion: false, mature_discussion: false,
+        avoid_unnecessary_refusals: true, avoid_moralizing: true,
+        stay_relevant: true, keep_responses_natural: true,
+      },
+    },
+    calm: {
+      style: "calm",
+      personality: {
+        humor: false, dark_humor: false, sarcasm: false, profanity: false,
+        controversial_topics: false, sensitive_topics: false,
+        political_discussion: false, religious_discussion: false,
+        sexual_discussion: false, mature_discussion: false,
+        avoid_unnecessary_refusals: true, avoid_moralizing: true,
+        stay_relevant: true, keep_responses_natural: true,
+      },
+    },
+  };
 
   function notice(message, error = false) {
     const box = el("dashboard-panel").classList.contains("hidden") ? el("welcome-notice") : el("notice");
@@ -44,6 +80,73 @@
     el("dashboard-panel").classList.remove("hidden");
   }
 
+  function personalityInputs() {
+    return [...document.querySelectorAll("[data-personality]")];
+  }
+
+  function renderEmojiAllowlist(settings) {
+    const container = el("custom-emoji-list");
+    state.availableEmojis = Array.isArray(settings.available_emojis)
+      ? settings.available_emojis.filter((emoji) => emoji && /^\d+$/.test(String(emoji.id)) && typeof emoji.name === "string")
+      : [];
+    container.replaceChildren();
+    if (state.availableEmojis.length === 0) {
+      const empty = document.createElement("small");
+      empty.className = "emoji-empty";
+      empty.textContent = "No custom emojis found for this server.";
+      container.append(empty);
+      return;
+    }
+
+    const selected = settings.allowed_emojis === null || !Array.isArray(settings.allowed_emojis)
+      ? new Set(state.availableEmojis.map((emoji) => String(emoji.id)))
+      : new Set(settings.allowed_emojis.map(String));
+    for (const emoji of state.availableEmojis) {
+      const label = document.createElement("label");
+      label.className = "emoji-allow-option";
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.value = String(emoji.id);
+      checkbox.checked = selected.has(String(emoji.id));
+      checkbox.disabled = !el("use-emojis").checked;
+      checkbox.dataset.serverEmoji = "true";
+      const image = document.createElement("img");
+      image.alt = `:${emoji.name}:`;
+      image.loading = "lazy";
+      image.src = `https://cdn.discordapp.com/emojis/${encodeURIComponent(emoji.id)}.${emoji.animated ? "gif" : "png"}?size=32&quality=lossless`;
+      image.addEventListener("error", () => image.remove());
+      const name = document.createElement("code");
+      name.textContent = `:${emoji.name}:`;
+      label.append(checkbox, image, name);
+      container.append(label);
+    }
+  }
+
+  function setPersonalityPreset(name) {
+    const preset = personalityPresets[name];
+    if (!preset) return;
+    el("style").value = preset.style;
+    for (const input of personalityInputs()) {
+      input.checked = Boolean(preset.personality[input.dataset.personality]);
+    }
+    el("personality-preset").value = name;
+  }
+
+  function identifyPersonalityPreset(settings) {
+    for (const [name, preset] of Object.entries(personalityPresets)) {
+      const sameStyle = settings.style === preset.style;
+      const samePersonality = Object.entries(preset.personality).every(
+        ([key, value]) => Boolean(settings.personality[key]) === value,
+      );
+      if (sameStyle && samePersonality) return name;
+    }
+    return "custom";
+  }
+
+  function markPersonalityCustom() {
+    el("personality-preset").value = "custom";
+  }
+
   function applySettings(settings) {
     el("automatic-replies").checked = settings.automatic_replies;
     el("response-interval").value = settings.response_interval;
@@ -51,11 +154,13 @@
     el("reply-chance").value = String(settings.reply_chance);
     el("response-length").value = settings.response_length;
     el("style").value = settings.style;
+    el("personality-preset").value = identifyPersonalityPreset(settings);
     el("use-emojis").checked = settings.use_emojis !== false;
     el("use-markdown").checked = settings.use_markdown !== false;
-    document.querySelectorAll("[data-personality]").forEach((input) => {
+    personalityInputs().forEach((input) => {
       input.checked = Boolean(settings.personality[input.dataset.personality]);
     });
+    renderEmojiAllowlist(settings);
   }
 
   async function loadGuildSettings() {
@@ -82,6 +187,8 @@
       reply_chance: Number(el("reply-chance").value),
       style: el("style").value,
       use_emojis: el("use-emojis").checked,
+      allowed_emojis: [...document.querySelectorAll("[data-server-emoji]")]
+        .filter((input) => input.checked).map((input) => input.value),
       use_markdown: el("use-markdown").checked,
       response_length: el("response-length").value,
       personality,
@@ -179,6 +286,18 @@
   }
 
   el("guild-select").addEventListener("change", loadGuildSettings);
+  el("personality-preset").addEventListener("change", (event) => {
+    if (event.target.value !== "custom") setPersonalityPreset(event.target.value);
+  });
+  el("style").addEventListener("change", markPersonalityCustom);
+  document.querySelectorAll("[data-personality]").forEach((input) => {
+    input.addEventListener("change", markPersonalityCustom);
+  });
+  el("use-emojis").addEventListener("change", () => {
+    document.querySelectorAll("[data-server-emoji]").forEach((input) => {
+      input.disabled = !el("use-emojis").checked;
+    });
+  });
   el("settings-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!numericInputsValid()) return;

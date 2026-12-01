@@ -68,12 +68,23 @@
         <section class="settings-card">
           <div class="card-heading"><div><h2>Personality</h2><p>Set the general style and choose which behaviors are enabled.</p></div></div>
           <div class="field-grid">
+            <label class="field"><span>Personality preset</span><select id="personality-preset">
+              <option value="balanced">Casual and balanced</option>
+              <option value="playful">Playful</option>
+              <option value="calm">Calm</option>
+              <option value="custom">Custom settings</option>
+            </select></label>
             <label class="field"><span>Style</span><select id="style"><option value="casual">Casual</option><option value="playful">Playful</option><option value="calm">Calm</option></select></label>
           </div>
+          <p class="fine-print">A preset sets a starting style and behavior. You can adjust the options below.</p>
           <label class="switch-row">
             <span><strong>Use emojis</strong><small>Use standard emojis and this server’s custom emojis when they fit naturally.</small></span>
             <input id="use-emojis" type="checkbox"><span class="switch" aria-hidden="true"></span>
           </label>
+          <div class="emoji-allowlist-field">
+            <div class="emoji-allowlist-heading"><strong>Custom server emojis</strong><small>Choose which emojis from this server PeachyAI may use. New emojis start unchecked.</small></div>
+            <div id="custom-emoji-list" class="emoji-allowlist" role="group" aria-label="Allowed custom server emojis"></div>
+          </div>
           <label class="switch-row">
             <span><strong>Use Markdown</strong><small>Use formatting like bold, italics, and inline code when it helps readability.</small></span>
             <input id="use-markdown" type="checkbox"><span class="switch" aria-hidden="true"></span>
