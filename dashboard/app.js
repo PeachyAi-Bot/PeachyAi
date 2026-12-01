@@ -51,6 +51,7 @@
     el("reply-chance").value = String(settings.reply_chance);
     el("response-length").value = settings.response_length;
     el("style").value = settings.style;
+    el("use-emojis").checked = settings.use_emojis !== false;
     document.querySelectorAll("[data-personality]").forEach((input) => {
       input.checked = Boolean(settings.personality[input.dataset.personality]);
     });
@@ -79,6 +80,7 @@
       message_threshold: Number(el("message-threshold").value),
       reply_chance: Number(el("reply-chance").value),
       style: el("style").value,
+      use_emojis: el("use-emojis").checked,
       response_length: el("response-length").value,
       personality,
     };
