@@ -1,6 +1,7 @@
 :root{color-scheme:light;--ink:#382b2b;--muted:#81716c;--peach:#e77965;--cream:#fff8f3;--line:#f0e7e1}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;padding:34px 20px;background:var(--cream);color:var(--ink);font-family:ui-rounded,"Avenir Next",Avenir,system-ui,sans-serif;line-height:1.6}
+body:has(.policy-header){padding:0}
 .page{width:min(100%,660px);margin:0 auto;text-align:center;padding:36px 24px 24px}
 .bot-icon{display:block;width:156px;height:156px;object-fit:cover;border-radius:50%;margin:0 auto 26px;border:7px solid #fff;box-shadow:0 8px 28px #7e49301c}
 .eyebrow{margin:0 0 8px;color:var(--peach);font-size:11px;font-weight:800;letter-spacing:.16em}
@@ -14,10 +15,11 @@ h2{margin:0 0 6px;font-size:15px;letter-spacing:-.02em}
 .privacy-note{max-width:510px;margin:26px auto 7px;color:var(--muted);font-size:13px}
 .privacy-link{color:var(--peach);font-size:13px;font-weight:700;text-decoration:none}.privacy-link:hover{text-decoration:underline}
 footer{margin-top:52px;padding-top:18px;border-top:1px solid var(--line);color:#a49691;font-size:12px}
-.policy-header{width:min(100%,760px);margin:0 auto 38px;padding:0 10px 17px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
-.brand{display:inline-flex;align-items:center;gap:9px;color:var(--ink);font-size:16px;font-weight:750;text-decoration:none}
-.brand-image{display:block;width:28px;height:28px;object-fit:cover;border-radius:50%}
-.policy{width:min(100%,720px);margin:0 auto;padding:0 10px 30px;text-align:center}
+.policy-header{height:76px;margin:0;padding:0 max(24px,calc((100vw - 1120px)/2));display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(238,227,225,.85);background:rgba(255,255,255,.76);backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:11px;color:var(--ink);font-weight:800;letter-spacing:-.03em;text-decoration:none}
+.brand small{display:block;color:#a38e89;font:700 9px system-ui,sans-serif;letter-spacing:.13em}
+.brand-mark{width:36px;height:36px;border-radius:12px;background:var(--peach);display:grid;place-items:center;color:white;font:800 19px system-ui;box-shadow:0 5px 12px #df785e44}
+.policy{width:min(100%,720px);margin:38px auto 0;padding:0 10px 30px;text-align:center}
 .policy>.eyebrow{margin-bottom:7px}
 .policy h1{font-size:clamp(36px,7vw,48px)}
 .policy-date{margin:10px 0 32px;color:var(--muted);font-size:13px}
@@ -31,6 +33,7 @@ footer{margin-top:52px;padding-top:18px;border-top:1px solid var(--line);color:#
 .policy code{padding:2px 5px;border-radius:5px;background:#fff0e9;color:#8e4a3e;font-size:.9em}
 .policy-back{display:inline-block;margin-top:4px;text-decoration:none!important}
 .policy-footer{width:min(100%,760px);margin:0 auto;padding:17px 10px 0;border-top:1px solid var(--line);color:#a49691;font-size:12px;text-align:center}
-@media(max-width:580px){body{padding:20px 14px}.page{padding:26px 8px 18px}.bot-icon{width:132px;height:132px;margin-bottom:22px}.features{grid-template-columns:1fr}.features article{padding:18px 16px}.intro{font-size:16px;margin-bottom:26px}footer{margin-top:38px}}
+@media(max-width:700px){.policy-header{height:66px;padding:0 16px}}
+@media(max-width:580px){body{padding:20px 14px}body:has(.policy-header){padding:0}.page{padding:26px 8px 18px}.bot-icon{width:132px;height:132px;margin-bottom:22px}.features{grid-template-columns:1fr}.features article{padding:18px 16px}.intro{font-size:16px;margin-bottom:26px}footer{margin-top:38px}}
 
 .dashboard-link{display:block;margin-top:8px}
