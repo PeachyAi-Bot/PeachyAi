@@ -46,8 +46,6 @@
 
   function applySettings(settings) {
     el("automatic-replies").checked = settings.automatic_replies;
-    el("automatic-memory").checked = settings.automatic_memory_creation;
-    el("memory-batch-size").value = String(settings.memory_batch_size);
     el("response-interval").value = settings.response_interval;
     el("message-threshold").value = String(settings.message_threshold);
     el("reply-chance").value = String(settings.reply_chance);
@@ -77,8 +75,6 @@
     });
     return {
       automatic_replies: el("automatic-replies").checked,
-      automatic_memory_creation: el("automatic-memory").checked,
-      memory_batch_size: Number(el("memory-batch-size").value),
       response_interval: Number(el("response-interval").value),
       message_threshold: Number(el("message-threshold").value),
       reply_chance: Number(el("reply-chance").value),
@@ -93,7 +89,6 @@
       ["response-interval", 5, 1440],
       ["message-threshold", 10, 1000],
       ["reply-chance", 0, 100],
-      ["memory-batch-size", 10, 1000],
     ];
     for (const [id, minimum, maximum] of fields) {
       const field = el(id);
