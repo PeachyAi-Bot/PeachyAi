@@ -93,7 +93,9 @@
     if (state.availableEmojis.length === 0) {
       const empty = document.createElement("small");
       empty.className = "emoji-empty";
-      empty.textContent = "No custom emojis found for this server.";
+      empty.textContent = settings.emoji_catalog_error
+        ? "Could not load this server’s emojis from Discord. Try reloading the settings."
+        : "No custom emojis found for this server.";
       container.append(empty);
       return;
     }
@@ -189,6 +191,7 @@
       use_emojis: el("use-emojis").checked,
       allowed_emojis: [...document.querySelectorAll("[data-server-emoji]")]
         .filter((input) => input.checked).map((input) => input.value),
+      emoji_allowlist_initialized: true,
       use_markdown: el("use-markdown").checked,
       response_length: el("response-length").value,
       personality,
