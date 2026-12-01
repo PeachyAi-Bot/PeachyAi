@@ -52,6 +52,7 @@
     el("response-length").value = settings.response_length;
     el("style").value = settings.style;
     el("use-emojis").checked = settings.use_emojis !== false;
+    el("use-markdown").checked = settings.use_markdown !== false;
     document.querySelectorAll("[data-personality]").forEach((input) => {
       input.checked = Boolean(settings.personality[input.dataset.personality]);
     });
@@ -81,6 +82,7 @@
       reply_chance: Number(el("reply-chance").value),
       style: el("style").value,
       use_emojis: el("use-emojis").checked,
+      use_markdown: el("use-markdown").checked,
       response_length: el("response-length").value,
       personality,
     };
